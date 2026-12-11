@@ -680,20 +680,36 @@ function PageHome(view) {
   const games8 = ['mlbb', 'ff', 'pubg', 'genshin', 'hok', 'roblox', 'codm', 'magicchess'].map(id => GAMES.find(x => x.id === id)).filter(Boolean);
   const best = Catalog.featured.map(f => { const svc = Catalog.service(f[0], f[1]), pr = svc && Catalog.product(svc, f[2]); return svc && pr ? { svc, pr, game: f[0] === 'game' } : null; }).filter(Boolean);
   const gmin = Math.min(...GAMES.map(minPrice));
-  const phone = (svc, ico, n, btn) => `<span class="cxp"><span class="cxp__h">${ico}<b>${esc(svc.short || svc.name)}</b></span><span class="cxp__g">${svc.products.slice(0, n).map((x, i) => `<span class="cxp__o${i === 1 ? ' is-on' : ''}"><small>${esc(x.name.replace(/^(Pulsa|Token) /, ''))}</small><b>${rp(x.price)}</b></span>`).join('')}</span><span class="cxp__btn">${btn}</span></span>`;
+  const tpList = (svc, ico, n, plain) => `<div class="tpl__h">${ico}<b>${esc(svc.short || svc.name)}</b></div><div class="tpl__g">${svc.products.slice(0, n).map((x, i) => `<span class="tpl__o${i === 1 ? ' on' : ''}"><small>${esc(plain ? x.name.replace(/^(Pulsa|Token) /, '') : x.name)}</small><b>${rp(x.price)}</b></span>`).join('')}</div>`;
+  const tpField = (l, v) => `<div class="tpl__f"><small>${l}</small><span>${v}</span></div>`;
+  const tpPay = pr => `<small>Total bayar</small><b>${rp(pr.price)}</b><span class="tpq" aria-hidden="true">${Array.from({ length: 49 }, (_, i) => `<i${[0,1,2,7,9,14,15,16,4,5,6,11,13,18,19,20,28,29,30,35,37,42,43,44,10,24,26,32,38,40,46,22,31].includes(i) ? ' class="k"' : ''}></i>`).join('')}</span><em>Scan QRIS</em>`;
+  const tpSteps = w => `<b>Status pesanan</b><ol><li class="ok">Pesanan dibuat</li><li class="ok">Pembayaran dikonfirmasi</li><li>Dicek admin, ${w === 'PLN' ? 'token dikirim' : 'saldo masuk'}</li></ol>`;
   view.innerHTML = `
-  <section class="cx" aria-labelledby="h1"><div class="wrap">
-    <div class="cx__bar"><h1 id="h1">Top up &amp; bayar tagihan, <span>sat-set.</span></h1>
-      <div class="cx__nav"><span class="cx__count" id="cx-count">01 / 03</span><button type="button" class="cx__arr" data-cx="-1" aria-label="Banner sebelumnya">${ui('arrow', 18)}</button><button type="button" class="cx__arr" data-cx="1" aria-label="Banner berikutnya">${ui('arrow', 18)}</button></div></div>
-    <div class="cx__rail" id="cx-track" aria-roledescription="carousel" aria-label="Banner">
-      <a class="cx__s cx__s--game" href="/topup"><span class="cx__t"><small>Top up game</small><b>Diamond, UC, sampai Robux.</b><em>mulai <strong>${rp(gmin)}</strong></em><i class="cx__go">Pilih game ${ui('arrow', 16)}</i></span>
-        <span class="cx__art" aria-hidden="true">${phone(GAMES.find(x => x.id === 'mlbb'), '<img src="/games/mlbb.jpg" alt="">', 4, 'Bayar pakai QRIS')}${['ff', 'pubg', 'genshin'].map((id, i) => `<img class="cx__fl cx__fl--${i + 1}" src="/games/${id}.jpg" alt="">`).join('')}<span class="cx__chip cx__chip--a">Tanpa biaya admin</span></span></a>
-      <a class="cx__s cx__s--pln" href="${p('pln').href}"><span class="cx__t"><small>Listrik prabayar</small><b>Token PLN, dari rumah.</b><em>mulai <strong>${rp(p('pln').min)}</strong></em><i class="cx__go">Beli token ${ui('arrow', 16)}</i></span>
-        <span class="cx__art" aria-hidden="true">${phone(PPOB.find(x => x.id === 'pln'), `<i>${ppobIcon('pln', 18)}</i>`, 4, 'Kirim ke nomor meter')}<span class="cx__bolt">${ppobIcon('pln', 44)}</span><span class="cx__chip cx__chip--b">Isi nomor meter, pilih nominal</span></span></a>
-      <a class="cx__s cx__s--pulsa" href="${p('pulsa').href}"><span class="cx__t"><small>Pulsa &amp; kuota</small><b>Semua operator, satu kasir.</b><em>mulai <strong>${rp(p('pulsa').min)}</strong></em><i class="cx__go">Isi pulsa ${ui('arrow', 16)}</i></span>
-        <span class="cx__art" aria-hidden="true">${phone(PPOB.find(x => x.id === 'pulsa'), `<i>${ppobIcon('pulsa', 18)}</i>`, 4, 'Isi ke 0812 ••••')}<span class="cx__ops">${['Telkomsel', 'Indosat', 'XL', 'Tri', 'Smartfren', 'by.U'].map(o => `<span>${o}</span>`).join('')}</span></span></a>
+  <section class="tp" aria-labelledby="h1"><div class="wrap tp__grid">
+    <div class="tp__txt"><h1 id="h1">Top up game &amp; isi ulang</h1><p class="tp__lead">Diamond game, pulsa, kuota, sampai token PLN. Harga tampil sebelum bayar, tanpa biaya admin. Semua dibayar pakai satu QRIS, tanpa bikin akun.</p></div>
+    <div class="tp__col" role="img" aria-label="Contoh halaman pesan Celeris: diamond Mobile Legends, token PLN, dan pulsa, masing-masing dengan harganya">
+      <div class="tp__set is-on">
+        <div class="tpc tpc--art" style="left:4%;top:5%;width:60%;height:30%"><img src="/banner/mlbb.webp" alt=""></div>
+        <div class="tpc tpc--art" style="left:66%;top:5%;width:30%;height:30%"><img src="/games/ff.jpg" alt=""></div>
+        <div class="tpc tpc--ui" style="left:4%;top:40%;width:56%">${tpList(GAMES.find(x => x.id === 'mlbb'), '<img src="/games/mlbb.jpg" alt="">', 4)}</div>
+        <div class="tpc tpc--ui tpc--id" style="left:4%;top:80%;width:56%;height:16%">${tpField('User ID (Zone ID)', '1234•••• (21••)')}</div>
+        <div class="tpc tpc--pay" style="left:64%;top:40%;width:32%;height:56%">${tpPay(GAMES.find(x => x.id === 'mlbb').products[1])}</div>
+      </div>
+      <div class="tp__set" aria-hidden="true">
+        <div class="tpc tpc--ui" style="left:4%;top:5%;width:58%">${tpField('Nomor meter', '5321 •••• ••••')}${tpList(PPOB.find(x => x.id === 'pln'), `<i>${ppobIcon('pln', 18)}</i>`, 4, true)}</div>
+        <div class="tpc tpc--tile" style="left:66%;top:5%;width:30%;height:42%"><span>${ppobIcon('pln', 64)}</span><b>Token PLN</b></div>
+        <div class="tpc tpc--steps" style="left:4%;top:56%;width:56%">${tpSteps('PLN')}</div>
+        <div class="tpc tpc--pay" style="left:64%;top:52%;width:32%;height:44%">${tpPay(PPOB.find(x => x.id === 'pln').products[0])}</div>
+      </div>
+      <div class="tp__set" aria-hidden="true">
+        <div class="tpc tpc--ops" style="left:4%;top:5%;width:40%"><b>Operator</b>${['Telkomsel', 'Indosat', 'XL', 'Tri', 'Smartfren', 'by.U'].map((o, i) => `<span${i ? '' : ' class="on"'}>${o}</span>`).join('')}</div>
+        <div class="tpc tpc--ui" style="left:48%;top:5%;width:48%">${tpField('Nomor HP', '0812 •••• ••••')}${tpList(PPOB.find(x => x.id === 'pulsa'), `<i>${ppobIcon('pulsa', 18)}</i>`, 4, true)}</div>
+        <div class="tpc tpc--pay" style="left:4%;top:62%;width:40%;height:34%">${tpPay(PPOB.find(x => x.id === 'pulsa').products[1])}</div>
+        <div class="tpc tpc--tile tpc--dark" style="left:48%;top:52%;width:48%;height:44%"><span>${ppobIcon('data', 40)}</span><b>Paket data juga ada</b></div>
+      </div>
+      <button type="button" class="tp__pause" id="tp-pause" aria-label="Jeda pergantian contoh" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
     </div>
-    <ul class="cx__perks"><li><b>Rp0</b><span>biaya admin</span></li><li><b>1 QRIS</b><span>untuk semua e-wallet &amp; m-banking</span></li><li><b>Tanpa akun</b><span>cek pesanan pakai nomor invoice</span></li></ul>
+    <div class="tp__cta"><a class="tp__btn" href="/isi-ulang">Pilih layanan ${ui('arrow', 20)}</a><a class="tp__alt" href="/topup">atau langsung top up game</a></div>
   </div></section>
 
   <section class="wrap cq" aria-labelledby="h-q"><h2 id="h-q">Mau isi apa hari ini?</h2>
@@ -717,14 +733,10 @@ function PageHome(view) {
   <section class="wrap cf" aria-labelledby="h-faq"><h2 id="h-faq">Yang sering ditanyakan</h2><div class="faq">${faq}</div><a class="cf__more" href="/bantuan">Pertanyaan lain ada di halaman Bantuan ${ui('arrow', 16)}</a></section>
 
   <section class="cc"><div class="wrap cc__in"><h2>Siap isi sekarang?</h2><div class="cc__btns"><a href="/isi-ulang">Isi ulang &amp; tagihan ${ui('arrow', 18)}</a><a href="/topup">Top up game ${ui('arrow', 18)}</a></div></div></section>`;
-  const track = $('#cx-track', view), slides = $$('.cx__s', track), count = $('#cx-count', view);
-  const cur = () => slides.reduce((best, s, i) => Math.abs(s.offsetLeft - track.offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - track.offsetLeft - track.scrollLeft) ? i : best, 0);
-  const go = i => track.scrollTo({ left: slides[(i + slides.length) % slides.length].offsetLeft - track.offsetLeft, behavior: 'smooth' });
-  $$('[data-cx]', view).forEach(b => b.addEventListener('click', () => go(cur() + +b.dataset.cx)));
-  track.addEventListener('scroll', () => { count.textContent = `0${cur() + 1} / 0${slides.length}`; }, { passive: true });
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const timer = setInterval(() => { if (!track.isConnected) return clearInterval(timer); if (!track.matches(':hover')) go(cur() + 1); }, 5500);
-  }
+  const sets = $$('.tp__set', view), pause = $('#tp-pause', view); let si = 0, held = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = i => sets.forEach((s, k) => { s.classList.toggle('is-on', k === i); s.toggleAttribute('aria-hidden', k !== i); });
+  pause.addEventListener('click', () => { held = !held; pause.setAttribute('aria-pressed', held); pause.setAttribute('aria-label', held ? 'Lanjutkan pergantian contoh' : 'Jeda pergantian contoh'); pause.classList.toggle('is-held', held); });
+  const timer = setInterval(() => { if (!pause.isConnected) return clearInterval(timer); if (!held && !document.hidden) show(si = (si + 1) % sets.length); }, 2800);
   return revealOnScroll(view);
 }
 
