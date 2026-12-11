@@ -1598,3 +1598,6 @@ header.top,.top,#top,.top .top__in{background:#16181D!important;border-bottom:0!
 .cx__s--pulsa .cxp{left:58%}}
 .cx__chip--b{left:0;top:10%;bottom:auto}
 @media (max-width:767px){.cx__perks{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px}.cx__perks li{flex:0 0 auto;max-width:78%;flex-direction:column;gap:2px}.cx__perks span{white-space:nowrap}}
+/* Celeris: logo terbaca di header gelap */
+.top .logo__word b{font-size:23px!important;color:#fff!important;letter-spacing:-.02em}
+.top .logo__word span{color:#FFC23D!important;font:700 11px var(--display)!important;letter-spacing:.22em!important;padding-top:4px!important}
