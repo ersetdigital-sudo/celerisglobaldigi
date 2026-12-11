@@ -680,17 +680,18 @@ function PageHome(view) {
   const games8 = ['mlbb', 'ff', 'pubg', 'genshin', 'hok', 'roblox', 'codm', 'magicchess'].map(id => GAMES.find(x => x.id === id)).filter(Boolean);
   const best = Catalog.featured.map(f => { const svc = Catalog.service(f[0], f[1]), pr = svc && Catalog.product(svc, f[2]); return svc && pr ? { svc, pr, game: f[0] === 'game' } : null; }).filter(Boolean);
   const gmin = Math.min(...GAMES.map(minPrice));
+  const phone = (svc, ico, n, btn) => `<span class="cxp"><span class="cxp__h">${ico}<b>${esc(svc.short || svc.name)}</b></span><span class="cxp__g">${svc.products.slice(0, n).map((x, i) => `<span class="cxp__o${i === 1 ? ' is-on' : ''}"><small>${esc(x.name.replace(/^(Pulsa|Token) /, ''))}</small><b>${rp(x.price)}</b></span>`).join('')}</span><span class="cxp__btn">${btn}</span></span>`;
   view.innerHTML = `
   <section class="cx" aria-labelledby="h1"><div class="wrap">
     <div class="cx__bar"><h1 id="h1">Top up &amp; bayar tagihan, <span>sat-set.</span></h1>
       <div class="cx__nav"><span class="cx__count" id="cx-count">01 / 03</span><button type="button" class="cx__arr" data-cx="-1" aria-label="Banner sebelumnya">${ui('arrow', 18)}</button><button type="button" class="cx__arr" data-cx="1" aria-label="Banner berikutnya">${ui('arrow', 18)}</button></div></div>
     <div class="cx__rail" id="cx-track" aria-roledescription="carousel" aria-label="Banner">
       <a class="cx__s cx__s--game" href="/topup"><span class="cx__t"><small>Top up game</small><b>Diamond, UC, sampai Robux.</b><em>mulai <strong>${rp(gmin)}</strong></em><i class="cx__go">Pilih game ${ui('arrow', 16)}</i></span>
-        <span class="cx__art cx__art--games" aria-hidden="true">${games8.slice(0, 4).map(x => `<img src="/games/${x.id}.jpg" alt="" width="120" height="120">`).join('')}</span></a>
+        <span class="cx__art" aria-hidden="true">${phone(GAMES.find(x => x.id === 'mlbb'), '<img src="/games/mlbb.jpg" alt="">', 4, 'Bayar pakai QRIS')}${['ff', 'pubg', 'genshin'].map((id, i) => `<img class="cx__fl cx__fl--${i + 1}" src="/games/${id}.jpg" alt="">`).join('')}<span class="cx__chip cx__chip--a">Tanpa biaya admin</span></span></a>
       <a class="cx__s cx__s--pln" href="${p('pln').href}"><span class="cx__t"><small>Listrik prabayar</small><b>Token PLN, dari rumah.</b><em>mulai <strong>${rp(p('pln').min)}</strong></em><i class="cx__go">Beli token ${ui('arrow', 16)}</i></span>
-        <span class="cx__art" aria-hidden="true"><span class="cx__big">${ppobIcon('pln', 96)}</span><span class="cx__tag">kWh</span></span></a>
+        <span class="cx__art" aria-hidden="true">${phone(PPOB.find(x => x.id === 'pln'), `<i>${ppobIcon('pln', 18)}</i>`, 4, 'Kirim ke nomor meter')}<span class="cx__bolt">${ppobIcon('pln', 44)}</span><span class="cx__chip cx__chip--b">Isi nomor meter, pilih nominal</span></span></a>
       <a class="cx__s cx__s--pulsa" href="${p('pulsa').href}"><span class="cx__t"><small>Pulsa &amp; kuota</small><b>Semua operator, satu kasir.</b><em>mulai <strong>${rp(p('pulsa').min)}</strong></em><i class="cx__go">Isi pulsa ${ui('arrow', 16)}</i></span>
-        <span class="cx__art" aria-hidden="true"><span class="cx__big">${ppobIcon('pulsa', 96)}</span><span class="cx__tag cx__tag--2">${ppobIcon('data', 30)}</span></span></a>
+        <span class="cx__art" aria-hidden="true">${phone(PPOB.find(x => x.id === 'pulsa'), `<i>${ppobIcon('pulsa', 18)}</i>`, 4, 'Isi ke 0812 ••••')}<span class="cx__ops">${['Telkomsel', 'Indosat', 'XL', 'Tri', 'Smartfren', 'by.U'].map(o => `<span>${o}</span>`).join('')}</span></span></a>
     </div>
     <ul class="cx__perks"><li><b>Rp0</b><span>biaya admin</span></li><li><b>1 QRIS</b><span>untuk semua e-wallet &amp; m-banking</span></li><li><b>Tanpa akun</b><span>cek pesanan pakai nomor invoice</span></li></ul>
   </div></section>
